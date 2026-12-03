@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { content } from '../content'
 import { Scribble } from '../components/Scribble'
 import { SkillTile } from './SkillTile'
@@ -15,15 +15,27 @@ import { GatorLogo } from '../components/GatorLogo'
 const MAP_LEFT = 1746 - 70 - 1138
 // space between the company header ("Internship") and the first role
 const ROLES_GAP = 2
+// Florida map (education): top-left in design px
+// 29px right of the widest education line (which ends at x = 827)
+const FL_LEFT = 856
+const FL_TOP = 846 - 64
+// size of the hand-drawn notes
+const NOTE_SCALE = 0.8
 
 export function AboutContent() {
   const a = content.about
-  const [gatorPlaying, setGatorPlaying] = useState(false)
-  // the first "Click me!" waits for the intro chomp; later redraws are instant
-  const gatorDrawn = useRef(false)
-  useEffect(() => {
-    if (gatorPlaying) gatorDrawn.current = true
-  }, [gatorPlaying])
+  const [gatorEverPlayed, setGatorEverPlayed] = useState(false)
+  const [gatorDone, setGatorDone] = useState(false)
+  const onGatorPlaying = (p: boolean) => {
+    if (p) setGatorEverPlayed(true)
+    else if (gatorEverPlayed) setGatorDone(true)
+  }
+  // gator note: "Click me!" (redraws) → first click: "Click to stop!" draws once and
+  // stays for the song → first song stops (click or end): it fades and stays gone
+  // (even on later plays) until reload
+  // map notes disappear for good (until reload) on first hover
+  const [mapHovered, setMapHovered] = useState(false)
+  const [flHovered, setFlHovered] = useState(false)
   return (
     <>
     {/*
@@ -54,7 +66,7 @@ export function AboutContent() {
           src={a.education.logo}
           songs={a.education.gator.songs}
           pauseMs={a.education.gator.pauseMs}
-          onPlayingChange={setGatorPlaying}
+          onPlayingChange={onGatorPlaying}
           className="block h-auto w-full"
         />
       </div>
@@ -62,6 +74,14 @@ export function AboutContent() {
       <p>{a.education.college}</p>
       <p>{a.education.school}</p>
     </div>
+    {/* Florida: 128px tall like New Jersey, just right of the education lines, centred on them */}
+    <LocationMap
+      place={a.education.location}
+      height={128}
+      onHover={() => setFlHovered(true)}
+      className="absolute"
+      style={{ left: FL_LEFT, top: FL_TOP }}
+    />
 
     {/* right column: skills + experience (x = 1138) */}
     {/* baseline y=182 */}
@@ -115,32 +135,53 @@ export function AboutContent() {
               ))}
             </ol>
 
-            <LocationMap place={g.location} height={128} className="absolute" style={{ left: MAP_LEFT, top: rolesTop + (rolesH - 128) / 2 }} />
+            <LocationMap place={g.location} height={128} onHover={() => setMapHovered(true)} className="absolute" style={{ left: MAP_LEFT, top: rolesTop + (rolesH - 128) / 2 }} />
           </div>
         )
       })}
     </div>
 
-    {/* hand-drawn notes (redraw every 5 s) */}
+    {/* hand-drawn notes (redraw every 8 s), drawn at 80% */}
     {/* gator: arrow up at its belly, note running off to the right */}
     <Scribble
-      key={gatorPlaying ? 'stop' : 'play'}
-      text={gatorPlaying ? 'Click to stop!' : 'Click me!'}
+      key={gatorEverPlayed ? 'stop' : 'play'}
+      text={gatorEverPlayed ? 'Click to stop!' : 'Click me!'}
       head="M52 8 L40 26 M52 8 L64 24"
       shaft="M52 9 C44 40 50 72 78 84 C92 89 106 89 120 86"
       textAt={[130, 98]}
-      box={{ left: 198, top: 884, width: 420, height: 112 }}
-      delayMs={gatorDrawn.current ? 0 : 1000 /* after the intro chomp */}
+      // arrow tip (52, 8 in the note) → the gator's centre (x = 238), just under its belly (y ≈ 894)
+      scale={NOTE_SCALE}
+      box={{ left: 238 - 52 * NOTE_SCALE, top: 894 - 8 * NOTE_SCALE, width: 420, height: 112 }}
+      delayMs={gatorEverPlayed ? 0 : 1000 /* first one waits for the intro chomp */}
+      hold={gatorEverPlayed}
+      gone={gatorDone}
     />
     {/* New Jersey: note to the upper right, arrow curls left and down onto the state */}
-    <Scribble
-      text="Hover"
-      head="M14 84 L3 70 M14 84 L27 73"
-      shaft="M14 83 C20 46 56 30 92 34"
-      textAt={[100, 46]}
-      fontSize={40}
-      box={{ left: 1138 + MAP_LEFT + 36 - 14, top: 606, width: 200, height: 96 }}
-    />
+    {!mapHovered && (
+      <Scribble
+        text="Hover"
+        head="M14 84 L3 70 M14 84 L27 73"
+        shaft="M14 83 C20 46 56 30 92 34"
+        textAt={[100, 46]}
+        fontSize={40}
+        // arrow tip (14, 84 in the note) → 12px above New Jersey's northern point (x = 1712, y = 688)
+        scale={NOTE_SCALE}
+        box={{ left: 1138 + MAP_LEFT + 36 - 14 * NOTE_SCALE, top: 688 - 12 - 84 * NOTE_SCALE, width: 200, height: 96 }}
+      />
+    )}
+    {/* Florida: "Hover" right of EDUCATION, arrow runs right then down onto the state */}
+    {!flHovered && (
+      <Scribble
+        text="Hover"
+        head="M214 70 L203 57 M214 70 L226 58"
+        shaft="M104 26 C140 20 186 18 204 34 C212 42 214 56 214 69"
+        textAt={[0, 40]}
+        fontSize={40}
+        // arrow tip (214, 70 in the note) → 12px above Florida's top edge (76px into the map)
+        scale={NOTE_SCALE}
+        box={{ left: FL_LEFT + 76 - 214 * NOTE_SCALE, top: FL_TOP - 12 - 70 * NOTE_SCALE, width: 240, height: 80 }}
+      />
+    )}
     </>
   )
 }

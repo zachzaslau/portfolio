@@ -25,6 +25,8 @@ export const content = {
       degree: 'Bachelor of Science in Computer Science',
       college: 'Herbert Wertheim College of Engineering',
       school: 'University of Florida | 2025 - 2029',
+      /** drives the state map right of the education lines (hover shows it) */
+      location: 'Gainesville, FL',
       /** shown left of the education lines */
       logo: '/images/uf-gator.png',
       /**

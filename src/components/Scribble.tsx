@@ -1,12 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 
 /**
- * Hand-drawn note: an arrow that draws itself (head, then shaft) followed by
- * handwritten text written left → right. Repeats every `cycleMs`; starts when
+ * Hand-drawn note: an arrow and handwritten text, revealed together by one
+ * left → right sweep (like a pen moving across). Repeats every `cycleMs` (default 8 s); starts when
  * scrolled into view (after `delayMs`). Remount it (change `key`) to redraw.
  *
- * Paths are in the box's own px (= design px). Both arrow paths start at the
- * arrow's tip so the shaft draws out from the tip.
+ * Paths are in the box's own px (= design px).
  */
 export function Scribble({
   text,
@@ -16,7 +15,10 @@ export function Scribble({
   fontSize = 44,
   box,
   delayMs = 0,
-  cycleMs = 5000,
+  cycleMs = 8000,
+  scale = 1,
+  hold = false,
+  gone = false,
   color = '#161616',
 }: {
   text: string
@@ -28,6 +30,12 @@ export function Scribble({
   box: { left: number; top: number; width: number; height: number }
   delayMs?: number
   cycleMs?: number
+  /** draw the whole note smaller / larger (box.left/top stay put) */
+  scale?: number
+  /** draw once and stay up (no fade, no redraw) */
+  hold?: boolean
+  /** fade the note out (it stays faded) */
+  gone?: boolean
   color?: string
 }) {
   const ref = useRef<SVGSVGElement>(null)
@@ -52,31 +60,38 @@ export function Scribble({
     }
   }, [delayMs])
 
-  const anim = (name: string) => (on ? { animation: `${name} ${cycleMs}ms infinite` } : undefined)
+  const anim = (name: string) => {
+    if (!on) return undefined
+    if (!hold) return { animation: `${name} ${cycleMs}ms infinite` }
+    return name === 'scr-fade' ? undefined : { animation: `${name} ${cycleMs}ms 1 both` }
+  }
 
   return (
     <svg
       ref={ref}
       className={`scribble pointer-events-none absolute overflow-visible ${on ? '' : 'opacity-0'}`}
-      style={{ left: box.left, top: box.top, width: box.width, height: box.height }}
+      style={{
+        left: box.left,
+        top: box.top,
+        width: box.width * scale,
+        height: box.height * scale,
+        opacity: gone ? 0 : undefined,
+        transition: 'opacity 600ms ease',
+      }}
       viewBox={`0 0 ${box.width} ${box.height}`}
       aria-hidden
     >
       <g style={anim('scr-fade')}>
-        <g fill="none" stroke={color} strokeWidth={3.2} strokeLinecap="round" strokeLinejoin="round">
-          <path d={head} pathLength={1} className="scr-path" style={anim('scr-head')} />
-          <path d={shaft} pathLength={1} className="scr-path" style={anim('scr-shaft')} />
+        {/* arrow + words are revealed together by one left → right sweep */}
+        <g className="scr-sweep" style={anim('scr-sweep')}>
+          <g fill="none" stroke={color} strokeWidth={3.2} strokeLinecap="round" strokeLinejoin="round">
+            <path d={head} />
+            <path d={shaft} />
+          </g>
+          <text x={textAt[0]} y={textAt[1]} fontSize={fontSize} fill={color} style={{ fontFamily: 'var(--font-hand)' }}>
+            {text}
+          </text>
         </g>
-        <text
-          x={textAt[0]}
-          y={textAt[1]}
-          fontSize={fontSize}
-          fill={color}
-          style={{ fontFamily: 'var(--font-hand)', ...anim('scr-write') }}
-          className="scr-text"
-        >
-          {text}
-        </text>
       </g>
     </svg>
   )

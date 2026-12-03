@@ -30,6 +30,7 @@ export function TornPaper({
   rim = [7, 7],
   shadow = { dy: 6, blur: 5, opacity: 0.55 },
   curl = false,
+  rimStyle = 'plain',
   gridStyle,
   children,
   className = '',
@@ -43,6 +44,8 @@ export function TornPaper({
   rim?: [number, number]
   shadow?: Shadow
   curl?: boolean
+  /** 'fibrous': a brighter, textured rim with stray fibres (exposed paper core) */
+  rimStyle?: 'plain' | 'fibrous'
   gridStyle?: React.CSSProperties
   children?: ReactNode
   className?: string
@@ -63,6 +66,18 @@ export function TornPaper({
   const clip = side === 'top' ? paperAbove(e) : paperBelow(e, height + 10)
   const rimPath = side === 'top' ? paperAbove(rimEdge) : paperBelow(rimEdge, height + 10)
   const edgeLine = 'M' + e.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join(' L')
+  // short hair-like fibres sticking out of the rim (fibrous style only)
+  let fibres = ''
+  if (rimStyle === 'fibrous') {
+    const r = seededRange(seed + 31, 0, 1)
+    for (let i = 0; i < rimEdge.length; i += 2) {
+      if (r() < 0.55) continue
+      const [x, y] = rimEdge[i]
+      const len = 3 + r() * 7
+      const ang = (r() - 0.5) * 1.2
+      fibres += `M${x.toFixed(1)} ${(y - dir * 1).toFixed(1)} l${(Math.sin(ang) * len).toFixed(1)} ${(dir * Math.cos(ang) * len).toFixed(1)} `
+    }
+  }
 
   return (
     <div className={`pointer-events-none absolute inset-0 ${className}`}>
@@ -76,7 +91,17 @@ export function TornPaper({
           <path d={clip} />
         </g>
       </svg>
-      <div className="absolute inset-0 bg-[#f4f4f2]" style={{ clipPath: `path('${rimPath}')` }} />
+      {rimStyle === 'fibrous' ? (
+        <div className="absolute inset-0 bg-[#f7f7f5]" style={{ clipPath: `path('${rimPath}')` }}>
+          <PaperTexture seed={textureSeed + 3} opacity={0.45} />
+          {/* stray fibres along the torn edge */}
+          <svg className="absolute inset-0 h-full w-full overflow-visible" aria-hidden>
+            <path d={fibres} fill="none" stroke="#d9d9d6" strokeWidth={0.9} strokeLinecap="round" />
+          </svg>
+        </div>
+      ) : (
+        <div className="absolute inset-0 bg-[#f4f4f2]" style={{ clipPath: `path('${rimPath}')` }} />
+      )}
       <div className="graph-grid absolute inset-0" style={{ clipPath: `path('${clip}')`, ...gridStyle }}>
         <PaperTexture seed={textureSeed} />
         {curl && (

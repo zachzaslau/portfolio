@@ -64,19 +64,11 @@ body {
 }
 
 /* ---------- Scribbles: hand-drawn arrow + note, redrawn every cycle ---------- */
-.scr-path { stroke-dasharray: 1; stroke-dashoffset: 1; }
-.scr-text { clip-path: inset(-30% 100% -30% 0); }
-@keyframes scr-head {
-  0% { stroke-dashoffset: 1; }
-  6%, 100% { stroke-dashoffset: 0; }
-}
-@keyframes scr-shaft {
-  0%, 6% { stroke-dashoffset: 1; }
-  20%, 100% { stroke-dashoffset: 0; }
-}
-@keyframes scr-write {
-  0%, 20% { clip-path: inset(-30% 100% -30% 0); }
-  44%, 100% { clip-path: inset(-30% -5% -30% 0); }
+.scr-sweep { clip-path: inset(-20% 100% -20% 0); }
+/* one sweep across the whole note (arrow, then words), left → right */
+@keyframes scr-sweep {
+  0% { clip-path: inset(-20% 100% -20% 0); }
+  40%, 100% { clip-path: inset(-20% -5% -20% 0); }
 }
 @keyframes scr-fade {
   0%, 86% { opacity: 1; }
@@ -84,6 +76,6 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .scribble * { animation: none !important; stroke-dashoffset: 0 !important; clip-path: none !important; opacity: 1 !important; }
+  .scribble * { animation: none !important; clip-path: none !important; opacity: 1 !important; }
   .hero-arrow-head, .hero-arrow-shaft { animation: none; stroke-dashoffset: 0; }
 }

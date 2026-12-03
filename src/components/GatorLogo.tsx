@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { burst } from './confetti'
+import { keepSpeakersAwake, playSong, preloadSongs, stopSong } from './songs'
 
 /**
  * UF Gators logo that chomps: the upper head swings down and the lower jaw
@@ -137,11 +138,11 @@ export function GatorLogo({
   const [chomping, setChomping] = useState(false)
   const [playing, setPlaying] = useState(false)
   const notify = useRef(onPlayingChange)
-  notify.current = onPlayingChange
+  useEffect(() => {
+    notify.current = onPlayingChange
+  }, [onPlayingChange])
   useEffect(() => notify.current?.(playing), [playing])
   const playingRef = useRef(false)
-  const audiosRef = useRef<HTMLAudioElement[]>([])
-  const gen = useRef(0)
   const lastSong = useRef<number | null>(null)
   const timers = useRef<number[]>([])
 
@@ -171,27 +172,11 @@ export function GatorLogo({
     if (confetti) for (const s of SPITS) later(() => spit(s.count), s.at)
   }
 
-  // one preloaded player per song, so a click starts instantly
-  const players = () => {
-    if (audiosRef.current.length !== songs.length) {
-      audiosRef.current = songs.map((src) => {
-        const a = new Audio(src)
-        a.preload = 'auto'
-        return a
-      })
-    }
-    return audiosRef.current
-  }
-
   const stop = () => {
-    gen.current++ // anything still pending from the old play is now stale
+    stopSong()
     playingRef.current = false
     setPlaying(false)
     clearTimers()
-    for (const a of audiosRef.current) {
-      a.pause()
-      a.currentTime = 0
-    }
   }
 
   const toggle = () => {
@@ -200,19 +185,14 @@ export function GatorLogo({
     // random the first time, then alternate (a click-stop counts as an end)
     const i = lastSong.current === null ? Math.floor(Math.random() * songs.length) : (lastSong.current + 1) % songs.length
     lastSong.current = i
-    const a = players()[i]
-    const mine = ++gen.current
-    a.currentTime = 0
-    a.onended = () => mine === gen.current && stop()
-    a.play().catch((err: DOMException) => {
-      // only a real failure of *this* play stops the gator — not an older
-      // play() that was interrupted by a pause / restart
-      if (mine === gen.current && err.name !== 'AbortError') stop()
-    })
     playingRef.current = true
     setPlaying(true)
     clearTimers()
     chomp()
+    // decoded in memory up front, so this starts right away
+    playSong(songs[i], () => playingRef.current && stop()).then((ok) => {
+      if (!ok && playingRef.current) stop()
+    })
   }
 
   // first chomp when it scrolls into view
@@ -233,13 +213,25 @@ export function GatorLogo({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  // preload the songs as soon as the page loads; stop on unmount
+  // keep the speakers awake while the gator is on or near the screen
   useEffect(() => {
-    if (!songs.length) return
-    players().forEach((a) => a.load())
+    const el = ref.current
+    if (!el || !songs.length) return
+    const io = new IntersectionObserver(([e]) => keepSpeakersAwake(e.isIntersecting), { rootMargin: '400px 0px' })
+    io.observe(el)
+    return () => {
+      io.disconnect()
+      keepSpeakersAwake(false)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [songs.join('|')])
+
+  // download + decode the songs as soon as the page loads; stop on unmount
+  useEffect(() => {
+    if (songs.length) preloadSongs(songs)
     return () => {
       clearTimers()
-      audiosRef.current.forEach((a) => a.pause())
+      stopSong()
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [songs.join('|')])
