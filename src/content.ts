@@ -5,17 +5,19 @@
 // ─────────────────────────────────────────────────────────────
 
 export const content = {
-  name: 'Zach Zaslau',
+  name: 'Zachary Zaslau',
   year: '2026',
   role: 'Software Engineer',
+  /** clicking the hero portrait opens this */
+  linkedin: 'https://www.linkedin.com/in/zacharyzaslau',
 
   hero: {
     /** Handwritten signature under the face (animates on like it's being written) */
-    signature: 'Zach Zaslau',
+    signature: 'Zachary Zaslau',
   },
 
   about: {
-    greeting: "Hi, I'm Zach Zaslau.",
+    greeting: "Hi, I'm Zachary Zaslau.",
     paragraphs: [
       "Creating has never felt like a hobby to me. It's just how I process the world.",
       "I've always been drawn to ideas that are a little different - things that make you pause for a second, look twice, or think a little deeper. That's probably why I enjoy everything from branding and photography to music, drawing, filmmaking, and reading. They all tell stories in their own way.",
@@ -63,7 +65,7 @@ export const content = {
   marquee: {
     /** Head-and-shoulders cut-out (transparent background) */
     portrait: '/images/portrait.png',
-    items: ['Zach Zaslau', 'Software Engineer'],
+    items: ['Zachary Zaslau', 'Software Engineer'],
   },
 
   studio: {

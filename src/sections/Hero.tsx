@@ -1,3 +1,4 @@
+import { content } from '../content'
 import { HeroFrame, HERO_H, HERO_W } from '../components/HeroFrame'
 import { PaperTexture } from '../components/PaperTexture'
 import { TornPaper } from '../components/TornPaper'
@@ -59,7 +60,11 @@ export function Hero() {
 
             {/* portrait: whole face + collar inside the tear; pokes out over the
                 upper sheet, chest tucks under the lower sheet */}
-            <Portrait className="absolute" style={{ left: ox + 960 - 374, top: PORTRAIT_TOP, width: 747, height: 1000 }} />
+            <Portrait
+              href={content.linkedin}
+              className="absolute"
+              style={{ left: ox + 960 - 374, top: PORTRAIT_TOP, width: 747, height: 1000 }}
+            />
 
             {/* lower sheet */}
             <TornPaper side="bottom" height={HERO_H} seed={9} textureSeed={15} edge={shift(BOTTOM_EDGE, ox)} gridStyle={gridStyle} />
