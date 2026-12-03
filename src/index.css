@@ -1,0 +1,89 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Archivo Variable", "Archivo", system-ui, sans-serif;
+  --font-hand: "Shadows Into Light", "Reenie Beanie", cursive;
+  --color-ink: #161616;
+  --color-paper: #e7e7e5;
+  --color-accent: #ff1f2d;
+  --color-frame: #b23a4c;
+}
+
+html,
+body {
+  margin: 0;
+  background: #161616;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Wide, heavy display type (the "Druk Wide" look) */
+.display {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-stretch: 125%;
+  letter-spacing: -0.01em;
+  line-height: 0.8;
+  text-transform: uppercase;
+  color: var(--color-ink);
+}
+
+/* Body copy: slightly wide grotesk */
+.body-copy {
+  font-family: var(--font-display);
+  font-stretch: 112%;
+  color: #2a2a2a;
+}
+
+.graph-grid {
+  background-color: var(--color-paper);
+  background-image:
+    linear-gradient(to right, rgba(0, 0, 0, 0.14) 1.5px, transparent 1.5px),
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.14) 1.5px, transparent 1.5px);
+  background-size: 64px 64px;
+  background-position: -14px -10px;
+}
+
+/* ---------- HERO timeline: 11.75s loop (matches the source GIF) ---------- */
+.hero-arrow-head {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: hero-arrow-head 11.75s linear infinite;
+}
+.hero-arrow-shaft {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: hero-arrow-shaft 11.75s linear infinite;
+}
+@keyframes hero-arrow-head {
+  0%, 4.6% { stroke-dashoffset: 1; }
+  5.6%, 100% { stroke-dashoffset: 0; }
+}
+@keyframes hero-arrow-shaft {
+  0%, 5.6% { stroke-dashoffset: 1; }
+  9.8%, 100% { stroke-dashoffset: 0; }
+}
+
+/* ---------- Scribbles: hand-drawn arrow + note, redrawn every cycle ---------- */
+.scr-path { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.scr-text { clip-path: inset(-30% 100% -30% 0); }
+@keyframes scr-head {
+  0% { stroke-dashoffset: 1; }
+  6%, 100% { stroke-dashoffset: 0; }
+}
+@keyframes scr-shaft {
+  0%, 6% { stroke-dashoffset: 1; }
+  20%, 100% { stroke-dashoffset: 0; }
+}
+@keyframes scr-write {
+  0%, 20% { clip-path: inset(-30% 100% -30% 0); }
+  44%, 100% { clip-path: inset(-30% -5% -30% 0); }
+}
+@keyframes scr-fade {
+  0%, 86% { opacity: 1; }
+  96%, 100% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scribble * { animation: none !important; stroke-dashoffset: 0 !important; clip-path: none !important; opacity: 1 !important; }
+  .hero-arrow-head, .hero-arrow-shaft { animation: none; stroke-dashoffset: 0; }
+}
